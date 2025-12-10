@@ -78,11 +78,15 @@ class NewsRepositoryImpl @Inject constructor(
                     try {
                         refreshFromNetwork()
                     } catch (e: Exception) {
+                        if (e is kotlinx.coroutines.CancellationException) throw e
+                        // 错误处理: 返回失败结果
                         emit(Result.failure(e))
                     }
                 }
             }
         } catch (e: Exception) {
+            // 协程取消时不应捕获 CancellationException
+            if (e is kotlinx.coroutines.CancellationException) throw e
             // 错误处理: 返回失败结果
             emit(Result.failure(e))
         }
