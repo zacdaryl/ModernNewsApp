@@ -1,18 +1,46 @@
 #!/bin/bash
 
-# Run connected Android tests
-echo "Running connected Android tests..."
-./gradlew connectedAndroidTest
+# Get the mode from the first argument, default to "unit" if not provided
+MODE=${1:-"unit"}
+
+# Function to run unit tests
+run_unit_tests() {
+    echo "Running unit tests..."
+    ./gradlew testDebugUnitTest
+    return $?
+}
+
+# Function to run connected Android (UI) tests
+run_ui_tests() {
+    echo "Running connected Android tests..."
+    ./gradlew connectedAndroidTest
+    return $?
+}
+
+# Check the mode and run appropriate tests
+if [ "$MODE" == "unit" ]; then
+    run_unit_tests
+    TEST_RESULT=$?
+    TEST_TYPE="Unit"
+    # Unit test reports are usually in app/build/reports/tests/debug/index.html
+    REPORT_PATH=$(find app/build/reports/tests -name "index.html" -print -quit)
+elif [ "$MODE" == "ui" ]; then
+    run_ui_tests
+    TEST_RESULT=$?
+    TEST_TYPE="UI"
+    # UI test reports are in app/build/reports/androidTests/connected/<variant>/index.html
+    REPORT_PATH=$(find app/build/reports/androidTests/connected -name "index.html" -print -quit)
+else
+    echo "Invalid mode: $MODE"
+    echo "Usage: ./run_tests.sh [unit|ui]"
+    exit 1
+fi
 
 # Check if tests passed
-if [ $? -eq 0 ]; then
-    echo "Tests completed successfully!"
+if [ $TEST_RESULT -eq 0 ]; then
+    echo "$TEST_TYPE Tests completed successfully!"
 
     # Find and open the test report
-    # Find and open the test report
-    # Automatically find the index.html inside the connected directory (handles variants like 'debug')
-    REPORT_PATH=$(find app/build/reports/androidTests/connected -name "index.html" -print -quit)
-
     if [ -n "$REPORT_PATH" ] && [ -f "$REPORT_PATH" ]; then
         echo "Opening test report..."
         open "$REPORT_PATH"
