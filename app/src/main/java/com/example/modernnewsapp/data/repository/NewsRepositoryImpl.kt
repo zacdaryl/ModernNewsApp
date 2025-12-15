@@ -1,7 +1,6 @@
 package com.example.modernnewsapp.data.repository
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import com.example.modernnewsapp.data.local.dao.NewsDao
 import com.example.modernnewsapp.data.local.entity.NewsEntity
@@ -16,6 +15,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.example.modernnewsapp.BuildConfig
 
 /**
  * 新闻仓库实现 - Repository Pattern
@@ -43,11 +43,11 @@ class NewsRepositoryImpl @Inject constructor(
 ) : NewsRepository {
     
     companion object {
-        // 演示用的 API Key (实际项目应该从 BuildConfig 或安全存储获取)
-        private const val API_KEY = "pub_c483aa15cd6c4a2f949f7462b63900dc"
+        // API Key (从 BuildConfig 获取)
+        private const val API_KEY = BuildConfig.NEWS_API_KEY
         
         // 缓存过期时间 (1小时)
-        private const val CACHE_EXPIRATION_TIME = 60 * 60 * 1000L
+        private const val CACHE_EXPIRATION_TIME = 24 * 60 * 60 * 1000L
     }
     
     /**
